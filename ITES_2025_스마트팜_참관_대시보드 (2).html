@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ITES 2025 스마트팜 참관 일정 대시보드</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #f5f7fa;
+  --bg-secondary: #edf0f5;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f8fafc;
+  --accent-green: #16a34a;
+  --accent-green-dim: rgba(22,163,74,0.1);
+  --accent-blue: #2563eb;
+  --accent-blue-dim: rgba(37,99,235,0.08);
+  --accent-orange: #d97706;
+  --accent-orange-dim: rgba(217,119,6,0.08);
+  --accent-purple: #9333ea;
+  --accent-purple-dim: rgba(147,51,234,0.08);
+  --accent-red: #dc2626;
+  --accent-red-dim: rgba(220,38,38,0.08);
+  --accent-cyan: #0891b2;
+  --accent-cyan-dim: rgba(8,145,178,0.08);
+  --accent-pink: #db2777;
+  --accent-pink-dim: rgba(219,39,119,0.08);
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border: rgba(0,0,0,0.08);
+  --border-accent: rgba(0,0,0,0.14);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* Noise overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.015'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+.header {
+  position: relative;
+  padding: 40px 40px 30px;
+  background: linear-gradient(180deg, rgba(22,163,74,0.06) 0%, transparent 100%);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-grid {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.header-left {
+  flex: 1;
+}
+
+.header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: var(--accent-green-dim);
+  border: 1px solid rgba(34,197,94,0.3);
+  border-radius: 100px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  color: var(--accent-green);
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
+}
+
+.header-badge .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.header h1 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.header h1 span {
+  background: linear-gradient(135deg, var(--accent-green) 0%, #15803d 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.header-sub {
+  font-size: 17px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.header-stats {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.stat-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 22px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  min-width: 130px;
+  text-align: center;
+}
+
+.stat-number {
+  font-family: 'Outfit', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--accent-green);
+}
+
+.stat-label {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Navigation Tabs */
+.nav-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(245,247,250,0.95);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(0,0,0,0.1);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  padding: 0 40px;
+}
+
+.nav-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  overflow-x: auto;
+  gap: 4px;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.nav-inner::-webkit-scrollbar { display: none; }
+
+.nav-tab {
+  flex-shrink: 0;
+  padding: 14px 20px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-muted);
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-tab:hover {
+  color: var(--text-secondary);
+}
+
+.nav-tab.active {
+  color: var(--text-primary);
+  border-bottom-color: var(--accent-green);
+}
+
+.nav-tab .tab-icon {
+  font-size: 16px;
+}
+
+/* Main Content */
+.main {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 30px 40px 60px;
+}
+
+/* Section */
+.section {
+  display: none;
+  animation: fadeIn 0.4s ease;
+}
+
+.section.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.section-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.section-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.section-subtitle {
+  font-size: 16px;
+  color: var(--text-secondary);
+  margin-bottom: 28px;
+  padding-left: 64px;
+}
+
+/* Company Cards */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.company-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 26px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.company-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.company-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.company-card:hover::before {
+  opacity: 1;
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.company-name {
+  font-family: 'Outfit', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.company-name-kr {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.ites-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.badge-continuous {
+  background: var(--accent-green-dim);
+  color: var(--accent-green);
+  border: 1px solid rgba(22,163,74,0.25);
+  font-weight: 600;
+}
+
+.badge-2025 {
+  background: var(--accent-blue-dim);
+  color: var(--accent-blue);
+  border: 1px solid rgba(37,99,235,0.25);
+  font-weight: 600;
+}
+
+.badge-related {
+  background: var(--accent-purple-dim);
+  color: var(--accent-purple);
+  border: 1px solid rgba(147,51,234,0.25);
+  font-weight: 600;
+}
+
+.card-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.card-label {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  min-width: 70px;
+  padding-top: 2px;
+}
+
+.card-value {
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.card-value.tech {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+}
+
+.card-application {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.card-website {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.card-website:hover {
+  color: var(--accent-green);
+}
+
+/* Key Points */
+.key-points {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 26px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  margin-bottom: 32px;
+}
+
+.key-points-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.key-point {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 16px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+
+.key-point:last-child {
+  border-bottom: none;
+}
+
+.key-point .bullet {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-top: 8px;
+}
+
+.key-point.highlight {
+  color: var(--accent-orange);
+  font-weight: 500;
+}
+
+/* Overview Section */
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.overview-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 26px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.overview-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-accent);
+}
+
+.overview-card .ov-icon {
+  font-size: 32px;
+  margin-bottom: 14px;
+}
+
+.overview-card .ov-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.overview-card .ov-title-en {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.overview-card .ov-desc {
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.overview-card .ov-count {
+  font-family: 'Outfit', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.overview-card .ov-count-label {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* Schedule Section */
+.schedule-timeline {
+  position: relative;
+  padding-left: 36px;
+  margin-bottom: 40px;
+}
+
+.schedule-timeline::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--accent-green), var(--accent-blue), var(--accent-purple), var(--accent-orange));
+  border-radius: 2px;
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 24px;
+  padding: 22px 26px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  transition: all 0.3s ease;
+}
+
+.timeline-item:hover {
+  background: var(--bg-card-hover);
+  transform: translateX(4px);
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -29px;
+  top: 26px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid;
+  background: var(--bg-primary);
+}
+
+.timeline-item .tl-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.timeline-item .tl-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.timeline-item .tl-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(0,0,0,0.04);
+  color: var(--text-muted);
+}
+
+.timeline-item .tl-desc {
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.timeline-item .tl-companies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.tl-company-tag {
+  font-size: 13px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(0,0,0,0.04);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+/* Priority Matrix */
+.priority-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.priority-col {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 26px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.priority-col h3 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.priority-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+  color: var(--text-secondary);
+}
+
+.priority-item:last-child {
+  border-bottom: none;
+}
+
+.priority-rank {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+/* Color Themes per section */
+.theme-env .section-icon { background: var(--accent-green-dim); }
+.theme-env .card-application { background: var(--accent-green-dim); color: #15803d; }
+.theme-env .company-card::before { background: linear-gradient(90deg, var(--accent-green), transparent); }
+.theme-env .key-point .bullet { background: var(--accent-green); }
+
+.theme-pest .section-icon { background: var(--accent-purple-dim); }
+.theme-pest .card-application { background: var(--accent-purple-dim); color: #7e22ce; }
+.theme-pest .company-card::before { background: linear-gradient(90deg, var(--accent-purple), transparent); }
+.theme-pest .key-point .bullet { background: var(--accent-purple); }
+
+.theme-spray .section-icon { background: var(--accent-cyan-dim); }
+.theme-spray .card-application { background: var(--accent-cyan-dim); color: #0e7490; }
+.theme-spray .company-card::before { background: linear-gradient(90deg, var(--accent-cyan), transparent); }
+.theme-spray .key-point .bullet { background: var(--accent-cyan); }
+
+.theme-harvest .section-icon { background: var(--accent-red-dim); }
+.theme-harvest .card-application { background: var(--accent-red-dim); color: #b91c1c; }
+.theme-harvest .company-card::before { background: linear-gradient(90deg, var(--accent-red), transparent); }
+.theme-harvest .key-point .bullet { background: var(--accent-red); }
+
+.theme-mobility .section-icon { background: var(--accent-orange-dim); }
+.theme-mobility .card-application { background: var(--accent-orange-dim); color: #b45309; }
+.theme-mobility .company-card::before { background: linear-gradient(90deg, var(--accent-orange), transparent); }
+.theme-mobility .key-point .bullet { background: var(--accent-orange); }
+
+.theme-sorting .section-icon { background: var(--accent-blue-dim); }
+.theme-sorting .card-application { background: var(--accent-blue-dim); color: #1d4ed8; }
+.theme-sorting .company-card::before { background: linear-gradient(90deg, var(--accent-blue), transparent); }
+.theme-sorting .key-point .bullet { background: var(--accent-blue); }
+
+.theme-logistics .section-icon { background: var(--accent-pink-dim); }
+.theme-logistics .card-application { background: var(--accent-pink-dim); color: #be185d; }
+.theme-logistics .company-card::before { background: linear-gradient(90deg, var(--accent-pink), transparent); }
+.theme-logistics .key-point .bullet { background: var(--accent-pink); }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .header { padding: 24px 20px; }
+  .nav-tabs { padding: 0 16px; }
+  .main { padding: 20px 16px 40px; }
+  .header h1 { font-size: 26px; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .priority-grid { grid-template-columns: 1fr; }
+  .header-stats { gap: 10px; }
+  .stat-box { min-width: 100px; padding: 12px 14px; }
+}
+
+/* Day Selector Tabs */
+.day-selector {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.day-tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 26px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  flex: 1;
+  min-width: 200px;
+}
+
+.day-tab:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-accent);
+}
+
+.day-tab.active-day {
+  border-color: var(--accent-green);
+  background: rgba(22,163,74,0.06);
+}
+
+.day-tab.day2.active-day {
+  border-color: var(--accent-cyan);
+  background: rgba(8,145,178,0.06);
+}
+
+.day-tab.day3.active-day {
+  border-color: var(--accent-orange);
+  background: rgba(217,119,6,0.06);
+}
+
+.day-tab.day4.active-day {
+  border-color: var(--accent-red);
+  background: rgba(220,38,38,0.06);
+}
+
+.day-tab .day-num {
+  font-family: 'Outfit', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0.3;
+}
+
+.day-tab.active-day .day-num { opacity: 1; }
+.day-tab:first-child .day-num { color: var(--accent-green); }
+.day-tab.day2 .day-num { color: var(--accent-cyan); }
+.day-tab.day3 .day-num { color: var(--accent-orange); }
+.day-tab.day4 .day-num { color: var(--accent-red); }
+
+.day-tab .day-info { flex: 1; }
+
+.day-tab .day-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.day-tab .day-subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.day-tab .day-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.day-content {
+  display: none;
+  animation: fadeIn 0.4s ease;
+}
+
+.day-content.active-day-content {
+  display: block;
+}
+
+/* Day Header Banner */
+.day-banner {
+  padding: 24px 28px;
+  border-radius: 16px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.day-banner.day1-banner {
+  background: linear-gradient(135deg, rgba(22,163,74,0.08) 0%, rgba(22,163,74,0.02) 100%);
+  border: 1px solid rgba(22,163,74,0.2);
+}
+
+.day-banner.day2-banner {
+  background: linear-gradient(135deg, rgba(8,145,178,0.08) 0%, rgba(8,145,178,0.02) 100%);
+  border: 1px solid rgba(8,145,178,0.2);
+}
+
+.day-banner.day3-banner {
+  background: linear-gradient(135deg, rgba(217,119,6,0.08) 0%, rgba(217,119,6,0.02) 100%);
+  border: 1px solid rgba(217,119,6,0.2);
+}
+
+.day-banner.day4-banner {
+  background: linear-gradient(135deg, rgba(220,38,38,0.08) 0%, rgba(220,38,38,0.02) 100%);
+  border: 1px solid rgba(220,38,38,0.2);
+}
+
+.day-banner .banner-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.day-banner .banner-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.day-banner .banner-theme {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  padding: 5px 14px;
+  border-radius: 8px;
+  background: rgba(0,0,0,0.05);
+}
+
+.day-banner .banner-desc {
+  font-size: 16px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.day-banner .banner-stats {
+  display: flex;
+  gap: 24px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.day-banner .bstat {
+  text-align: center;
+}
+
+.day-banner .bstat-num {
+  font-family: 'Outfit', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.day-banner .bstat-label {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Checklist */
+.checklist {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 26px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  margin-top: 24px;
+}
+
+.checklist-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.checklist-item:last-child { border-bottom: none; }
+
+.checklist-item .check {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 4px;
+  margin-top: 2px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}
+
+.checklist-item .check.checked {
+  background: var(--accent-green);
+  border-color: var(--accent-green);
+  color: #fff;
+}
+
+/* Print style */
+@media print {
+  body { background: #fff; color: #1e293b; }
+  .nav-tabs { display: none; }
+  .section { display: block !important; page-break-inside: avoid; }
+  .company-card { border: 1px solid #ccc; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-grid">
+    <div class="header-left">
+      <div class="header-badge">
+        <span class="dot"></span>
+        ITES 2025 · SHENZHEN
+      </div>
+      <h1>스마트팜 <span>참관 대시보드</span></h1>
+      <p class="header-sub">ITES 산업기술전시회 — 스마트 농업 자동화 기술 참관 가이드 (섹션 3~9)</p>
+    </div>
+    <div class="header-stats">
+      <div class="stat-box">
+        <div class="stat-number">4일</div>
+        <div class="stat-label">참관 일정</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">7</div>
+        <div class="stat-label">참관 카테고리</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">37</div>
+        <div class="stat-label">주요 기업</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="nav-tabs">
+  <div class="nav-inner">
+    <button class="nav-tab active" data-tab="overview"><span class="tab-icon">📋</span> 전체 일정</button>
+    <button class="nav-tab" data-tab="env"><span class="tab-icon">🌡️</span> 환경제어</button>
+    <button class="nav-tab" data-tab="pest"><span class="tab-icon">🔍</span> 예찰</button>
+    <button class="nav-tab" data-tab="spray"><span class="tab-icon">💧</span> 방역</button>
+    <button class="nav-tab" data-tab="harvest"><span class="tab-icon">🍓</span> 수확</button>
+    <button class="nav-tab" data-tab="mobility"><span class="tab-icon">🚗</span> 이동</button>
+    <button class="nav-tab" data-tab="sorting"><span class="tab-icon">📦</span> 분류</button>
+    <button class="nav-tab" data-tab="logistics"><span class="tab-icon">🏭</span> 물류</button>
+    <button class="nav-tab" data-tab="schedule"><span class="tab-icon">⏰</span> 4일 동선</button>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ============ OVERVIEW ============ -->
+<div class="section active" id="overview">
+  <div class="section-header">
+    <div class="section-icon" style="background:var(--accent-green-dim);font-size:24px;">📋</div>
+    <div class="section-title">전체 참관 항목 개요</div>
+  </div>
+  <p class="section-subtitle">ITES 2025에서 확인할 수 있는 스마트팜 기술 7개 카테고리 및 37개 핵심 기업</p>
+
+  <div class="overview-grid">
+    <div class="overview-card" onclick="switchTab('env')">
+      <div class="ov-icon">🌡️</div>
+      <div class="ov-title">3. 환경제어</div>
+      <div class="ov-title-en">Environment Control</div>
+      <div class="ov-desc">온실 내 온도, 습도, CO2, 광량, 양액 등을 자동 제어하는 시스템. IoT, PLC, 센서, 제어 시스템 분야.</div>
+      <div class="ov-count" style="color:var(--accent-green);">5 <span class="ov-count-label">기업</span></div>
+    </div>
+    <div class="overview-card" onclick="switchTab('pest')">
+      <div class="ov-icon">🔍</div>
+      <div class="ov-title">4. 예찰</div>
+      <div class="ov-title-en">Pest/Disease Scouting & Monitoring</div>
+      <div class="ov-desc">머신비전, AI 카메라, 센서를 활용한 병해충 예찰 및 작물 생육 모니터링.</div>
+      <div class="ov-count" style="color:var(--accent-purple);">5 <span class="ov-count-label">기업</span></div>
+    </div>
+    <div class="overview-card" onclick="switchTab('spray')">
+      <div class="ov-icon">💧</div>
+      <div class="ov-title">5. 방역</div>
+      <div class="ov-title-en">Pest Control & Spraying</div>
+      <div class="ov-desc">자동 방제(약액 분사), UV 살균, 소독 로봇 등 방역 관련 자동화 솔루션.</div>
+      <div class="ov-count" style="color:var(--accent-cyan);">5 <span class="ov-count-label">기업</span></div>
+    </div>
+    <div class="overview-card" onclick="switchTab('harvest')">
+      <div class="ov-icon">🍓</div>
+      <div class="ov-title">6. 수확</div>
+      <div class="ov-title-en">Harvesting</div>
+      <div class="ov-desc">로봇 팔, 소프트 그리퍼, AI 비전 기반 작물 수확 자동화.</div>
+      <div class="ov-count" style="color:var(--accent-red);">5 <span class="ov-count-label">기업</span></div>
+    </div>
+    <div class="overview-card" onclick="switchTab('mobility')">
+      <div class="ov-icon">🚗</div>
+      <div class="ov-title">7. 이동</div>
+      <div class="ov-title-en">Mobility / Transport</div>
+      <div class="ov-desc">AGV, AMR 등 자율주행 이동로봇을 통한 온실 내 작물·자재 운반.</div>
+      <div class="ov-count" style="color:var(--accent-orange);">5 <span class="ov-count-label">기업</span></div>
+    </div>
+    <div class="overview-card" onclick="switchTab('sorting')">
+      <div class="ov-icon">📦</div>
+      <div class="ov-title">8. 분류</div>
+      <div class="ov-title-en">Sorting & Grading</div>
+      <div class="ov-desc">AI 비전 기반 품질 분류, 무게 선별, 등급 판정 자동화.</div>
+      <div class="ov-count" style="color:var(--accent-blue);">5 <span class="ov-count-label">기업</span></div>
+    </div>
+    <div class="overview-card" onclick="switchTab('logistics')">
+      <div class="ov-icon">🏭</div>
+      <div class="ov-title">9. 물류</div>
+      <div class="ov-title-en">Logistics & Warehousing</div>
+      <div class="ov-desc">수확 후 포장, 팔레타이징, 저온 저장, 출하까지의 물류 자동화.</div>
+      <div class="ov-count" style="color:var(--accent-pink);">5 <span class="ov-count-label">기업</span></div>
+    </div>
+  </div>
+
+  <!-- 4-Day Distribution -->
+  <div class="priority-grid">
+    <div class="priority-col">
+      <h3 style="color:var(--accent-green);">🤖 Day 1 · 3/31 화 — 로봇·자동화</h3>
+      <div class="priority-item">
+        <span class="priority-rank" style="background:var(--accent-green-dim);color:var(--accent-green);">AM</span>
+        <span><b>협동로봇·방제·수확</b> — FANUC, KUKA, Flexiv, UR, OnRobot</span>
+      </div>
+      <div class="priority-item">
+        <span class="priority-rank" style="background:var(--accent-green-dim);color:var(--accent-green);">PM</span>
+        <span><b>구현지능 구역</b> — 인형 로봇 40+사, 영민손(灵巧手) 기술 탐색</span>
+      </div>
+    </div>
+    <div class="priority-col">
+      <h3 style="color:var(--accent-cyan);">👁️ Day 2 · 4/1 수 — 비전·물류</h3>
+      <div class="priority-item">
+        <span class="priority-rank" style="background:var(--accent-cyan-dim);color:var(--accent-cyan);">AM</span>
+        <span><b>AI 비전·센서</b> — Cognex, Keyence, Basler, Hikrobot, Daheng</span>
+      </div>
+      <div class="priority-item">
+        <span class="priority-rank" style="background:var(--accent-cyan-dim);color:var(--accent-cyan);">PM</span>
+        <span><b>물류 AGV/AMR</b> — Geek+, Hikrobot AGV, Standard Robots</span>
+      </div>
+    </div>
+  </div>
+  <div class="priority-grid" style="margin-top:-16px;">
+    <div class="priority-col">
+      <h3 style="color:var(--accent-orange);">📡 Day 3 · 4/2 목 — 제어·IoT·포럼</h3>
+      <div class="priority-item">
+        <span class="priority-rank" style="background:var(--accent-orange-dim);color:var(--accent-orange);">AM</span>
+        <span><b>환경제어 PLC/IoT</b> — Siemens, Mitsubishi, Delta, Advantech</span>
+      </div>
+      <div class="priority-item">
+        <span class="priority-rank" style="background:var(--accent-orange-dim);color:var(--accent-orange);">PM</span>
+        <span><b>AI·디지털 트윈 포럼</b> — 80+ 세션 중 핵심 포럼 참석</span>
+      </div>
+    </div>
+    <div class="priority-col">
+      <h3 style="color:var(--accent-red);">🤝 Day 4 · 4/3 금 — 종합 미팅</h3>
+      <div class="priority-item">
+        <span class="priority-rank" style="background:var(--accent-red-dim);color:var(--accent-red);">AM</span>
+        <span><b>핵심 업체 후속 미팅</b> — 샘플·견적 요청, 기술 상담</span>
+      </div>
+      <div class="priority-item">
+        <span class="priority-rank" style="background:var(--accent-red-dim);color:var(--accent-red);">PM</span>
+        <span><b>파트너십·MOU</b> — 현장 도면 기반 기술 상담, 후속 조치</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 3. 환경제어 ============ -->
+<div class="section theme-env" id="env">
+  <div class="section-header">
+    <div class="section-icon">🌡️</div>
+    <div class="section-title">3. 환경제어 (Environment Control)</div>
+  </div>
+  <p class="section-subtitle">스마트팜 온실 내 온도, 습도, CO2, 광량, 양액 등을 자동 제어하는 시스템 — ITES의 산업용 IoT, PLC, 센서, 제어 시스템 분야에서 적용 가능한 기술 확보</p>
+
+  <div class="cards-grid">
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Siemens <span class="company-name-kr">(지멘스)</span></div></div>
+        <span class="ites-badge badge-continuous">ITES 연속참가</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">SIMATIC PLC, IoT 게이트웨이, MindSphere 플랫폼</span>
+      </div>
+      <div class="card-application">온실 통합 환경제어 시스템 (온도/습도/CO2/광량 자동 제어), SCADA 기반 원격 모니터링</div>
+      <a href="https://siemens.com" target="_blank" class="card-website">🔗 siemens.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Mitsubishi Electric <span class="company-name-kr">(미쓰비시)</span></div></div>
+        <span class="ites-badge badge-continuous">ITES 연속참가</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">MELSEC PLC, GOT HMI, CC-Link IE 네트워크</span>
+      </div>
+      <div class="card-application">양액 제어 시스템, 환기/차광 자동 제어, 에너지 관리</div>
+      <a href="https://mitsubishielectric.com" target="_blank" class="card-website">🔗 mitsubishielectric.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Delta Electronics <span class="company-name-kr">(델타전자)</span></div></div>
+        <span class="ites-badge badge-2025">ITES 참가사</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">DVP/AS PLC, DOP HMI, 인버터, 온도컨트롤러</span>
+      </div>
+      <div class="card-application">온실 냉난방 제어, 순환팬·환기 인버터 제어, 양액 펌프 제어</div>
+      <a href="https://deltaww.com" target="_blank" class="card-website">🔗 deltaww.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Huichuan <span class="company-name-kr">(汇川技术)</span></div></div>
+        <span class="ites-badge badge-2025">ITES 참가사</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">AC 서보, PLC, 인버터, IoT 모듈</span>
+      </div>
+      <div class="card-application">환기 모터 인버터 제어, 양액 순환 펌프 서보 제어</div>
+      <a href="https://inovance.com" target="_blank" class="card-website">🔗 inovance.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Advantech <span class="company-name-kr">(어드밴텍)</span></div></div>
+        <span class="ites-badge badge-related">관련 전시 참가사</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">WISE IoT 플랫폼, 산업용 PC, 데이터 수집 모듈</span>
+      </div>
+      <div class="card-application">환경 데이터 수집·분석, Edge AI 기반 실시간 제어 최적화</div>
+      <a href="https://advantech.com" target="_blank" class="card-website">🔗 advantech.com</a>
+    </div>
+  </div>
+
+  <div class="key-points">
+    <div class="key-points-title">💡 핵심 포인트</div>
+    <div class="key-point"><span class="bullet"></span>Siemens MindSphere + SIMATIC 조합으로 온실 전체를 클라우드 기반 통합 관리 가능</div>
+    <div class="key-point"><span class="bullet"></span>Delta는 가성비가 우수하여 중소규모 스마트팜에 적합</div>
+    <div class="key-point"><span class="bullet"></span>Advantech의 Edge AI 모듈은 네트워크 불안정 환경에서도 로컬 제어 가능</div>
+  </div>
+</div>
+
+<!-- ============ 4. 예찰 ============ -->
+<div class="section theme-pest" id="pest">
+  <div class="section-header">
+    <div class="section-icon">🔍</div>
+    <div class="section-title">4. 예찰 (Pest/Disease Scouting & Monitoring)</div>
+  </div>
+  <p class="section-subtitle">머신비전, AI 카메라, 센서를 활용한 병해충 예찰 및 작물 생육 모니터링 — ITES의 머신비전 전시 영역에서 관련 기술 집중 확인</p>
+
+  <div class="cards-grid">
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Cognex <span class="company-name-kr">(코그넥스)</span></div></div>
+        <span class="ites-badge badge-related">비전 전시 영역</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">In-Sight 비전시스템, DataMan 코드리더</span>
+      </div>
+      <div class="card-application">작물 병반 검출, 해충 자동 식별, 생육 상태 이미지 분석</div>
+      <a href="https://cognex.com" target="_blank" class="card-website">🔗 cognex.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Keyence <span class="company-name-kr">(키엔스)</span></div></div>
+        <span class="ites-badge badge-related">비전/센서 영역</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">CV-X 비전시스템, IV3 AI 비전센서, 레이저 센서</span>
+      </div>
+      <div class="card-application">병해충 AI 영상 분석, 작물 생장점 측정, 엽면적 비전 계측</div>
+      <a href="https://keyence.com" target="_blank" class="card-website">🔗 keyence.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Hikrobot <span class="company-name-kr">(海康机器人)</span></div></div>
+        <span class="ites-badge badge-2025">ITES 참가사</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">MV 시리즈 산업용 카메라, SC 스마트 카메라, 3D 비전</span>
+      </div>
+      <div class="card-application">온실 내 해충 트랩 자동 촬영·분석, 작물 컬러 분석 기반 생육 판별</div>
+      <a href="https://hikrobotics.com" target="_blank" class="card-website">🔗 hikrobotics.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Basler <span class="company-name-kr">(바슬러)</span></div></div>
+        <span class="ites-badge badge-related">비전 전시 영역</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">ace/boost 산업용 카메라, 하이퍼스펙트럴 카메라</span>
+      </div>
+      <div class="card-application">다분광 영상으로 조기 병해 감지, NDVI 분석 기반 작물 건강도 평가</div>
+      <a href="https://baslerweb.com" target="_blank" class="card-website">🔗 baslerweb.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Daheng Imaging <span class="company-name-kr">(大恒图像)</span></div></div>
+        <span class="ites-badge badge-2025">ITES 참가사</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">MER 산업용 카메라, 머신비전 솔루션</span>
+      </div>
+      <div class="card-application">고해상도 엽면 촬영, 해충 포집기 자동 카운팅 시스템</div>
+      <a href="https://daheng-imaging.com" target="_blank" class="card-website">🔗 daheng-imaging.com</a>
+    </div>
+  </div>
+
+  <div class="key-points">
+    <div class="key-points-title">💡 핵심 포인트</div>
+    <div class="key-point"><span class="bullet"></span>Cognex ViDi AI 딥러닝으로 학습 기반 병해충 분류 가능 (소량 이미지로 트레이닝)</div>
+    <div class="key-point"><span class="bullet"></span>Basler 하이퍼스펙트럴 카메라는 육안으로 보이지 않는 초기 병해를 감지</div>
+    <div class="key-point"><span class="bullet"></span>Hikrobot은 비전+AGV를 모두 제공하여 '이동형 예찰 로봇' 구현에 유리</div>
+  </div>
+</div>
+
+<!-- ============ 5. 방역 ============ -->
+<div class="section theme-spray" id="spray">
+  <div class="section-header">
+    <div class="section-icon">💧</div>
+    <div class="section-title">5. 방역 (Pest Control & Spraying)</div>
+  </div>
+  <p class="section-subtitle">자동 방제(약액 분사), UV 살균, 소독 로봇 등 방역 관련 자동화 솔루션 — ITES의 협동로봇·이동로봇·분사 자동화 영역에서 관련 기업 확인</p>
+
+  <div class="cards-grid">
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">FANUC <span class="company-name-kr">(화낙)</span></div></div>
+        <span class="ites-badge badge-2025">2025년 부스 5-H49</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">CRX 시리즈 협동로봇 (6축 힘 제어), LR Mate 소형 로봇</span>
+      </div>
+      <div class="card-application">약액 분사 로봇 팔 (정밀 노즐 제어), 온실 내 국소 방제 자동화</div>
+      <a href="https://fanuc.com" target="_blank" class="card-website">🔗 fanuc.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Universal Robots <span class="company-name-kr">(유니버셜로봇)</span></div></div>
+        <span class="ites-badge badge-related">관련 전시</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">UR5e, UR10e 협동로봇, PolyScope 소프트웨어</span>
+      </div>
+      <div class="card-application">이동 플랫폼 탑재 방제 로봇, 프로그래머블 분사 경로 설정</div>
+      <a href="https://universal-robots.com" target="_blank" class="card-website">🔗 universal-robots.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Flexiv <span class="company-name-kr">(非夕科技)</span></div></div>
+        <span class="ites-badge badge-2025">ITES 2025 참가</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">Rizon 적응형 로봇, Force AI</span>
+      </div>
+      <div class="card-application">힘 제어 기반 방제 노즐 조향, 작물 접촉 감지 후 자동 분사 제어</div>
+      <a href="https://flexiv.com" target="_blank" class="card-website">🔗 flexiv.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">DJI <span class="company-name-kr">(大疆)</span></div></div>
+        <span class="ites-badge badge-related">관련 전시</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">Agras T60/T25P 농업용 드론</span>
+      </div>
+      <div class="card-application">온실 외부/대형 시설 상부 드론 방제, 정밀 분사 매핑</div>
+      <a href="https://dji.com" target="_blank" class="card-website">🔗 dji.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">XAG <span class="company-name-kr">(极飞科技)</span></div></div>
+        <span class="ites-badge badge-related">관련 전시</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">P150 농업 드론, R150 지상 로봇</span>
+      </div>
+      <div class="card-application">자율주행 지상 방제 로봇, AI 기반 변량 분사 시스템</div>
+      <a href="https://xa.com" target="_blank" class="card-website">🔗 xa.com</a>
+    </div>
+  </div>
+
+  <div class="key-points">
+    <div class="key-points-title">💡 핵심 포인트</div>
+    <div class="key-point"><span class="bullet"></span>FANUC CRX 시리즈는 2025 ITES에서 6축 힘 제어 기능을 처음 공개 → 2026년 발전형 기대</div>
+    <div class="key-point"><span class="bullet"></span>XAG R150은 이미 농업 현장 검증이 된 자율주행 지상 방제 로봇</div>
+    <div class="key-point"><span class="bullet"></span>Flexiv Rizon의 적응형 힘 제어는 작물 사이로 비정형 경로를 따라 분사하는 데 강점</div>
+    <div class="key-point highlight"><span class="bullet" style="background:var(--accent-orange)"></span><b>2026 신규:</b> 구현지능(Embodied Intelligence) 전용 구역에서 농업 적용 가능한 인형 로봇 솔루션 탐색 가능</div>
+  </div>
+</div>
+
+<!-- ============ 6. 수확 ============ -->
+<div class="section theme-harvest" id="harvest">
+  <div class="section-header">
+    <div class="section-icon">🍓</div>
+    <div class="section-title">6. 수확 (Harvesting)</div>
+  </div>
+  <p class="section-subtitle">로봇 팔, 소프트 그리퍼, AI 비전 기반 작물 수확 자동화 — ITES의 로봇·협동로봇·그리퍼·구현지능 전시 영역에서 핵심 기술 확보</p>
+
+  <div class="cards-grid">
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">FANUC <span class="company-name-kr">(화낙)</span></div></div>
+        <span class="ites-badge badge-2025">2025년 부스 5-H49</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">CRX 협동로봇 + 6축 힘 제어 센서</span>
+      </div>
+      <div class="card-application">과실 수확 로봇 (부드러운 그리핑 + 절단), 토마토·딸기 수확 자동화</div>
+      <a href="https://fanuc.com" target="_blank" class="card-website">🔗 fanuc.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">KOMO Robotics <span class="company-name-kr">(科盟创新)</span></div></div>
+        <span class="ites-badge badge-2025">ITES 2025 참가</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">하모닉 감속기, 관절 모듈, 서보일체형</span>
+      </div>
+      <div class="card-application">수확 로봇 관절 구동, 경량 다관절 로봇 팔 핵심 부품 공급</div>
+      <a href="https://komo-robotics.com" target="_blank" class="card-website">🔗 komo-robotics.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">OnRobot / Robotiq</div></div>
+        <span class="ites-badge badge-related">관련 전시</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">소프트 그리퍼, 진공 그리퍼, 적응형 핑거</span>
+      </div>
+      <div class="card-application">과실 손상 없는 소프트 그리핑, 다양한 크기 작물 적응형 파지</div>
+      <a href="https://onrobot.com" target="_blank" class="card-website">🔗 onrobot.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Leishen Intelligent <span class="company-name-kr">(雷赛智能)</span></div></div>
+        <span class="ites-badge badge-2025">ITES 참가사</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">서보 드라이버, 스텝모터, 모션 컨트롤러</span>
+      </div>
+      <div class="card-application">수확 로봇 팔 정밀 모션 제어, 다축 경로 계획용 컨트롤러</div>
+      <a href="https://leisai.com" target="_blank" class="card-website">🔗 leisai.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Keli Sensing <span class="company-name-kr">(柯力传感)</span></div></div>
+        <span class="ites-badge badge-2025">ITES 2025 참가</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">6축 힘 센서, 토크 센서, 마이크로 센서</span>
+      </div>
+      <div class="card-application">수확 시 과실 파지력 제어, 줄기 절단 힘 피드백 센싱</div>
+      <a href="https://kelisensor.com" target="_blank" class="card-website">🔗 kelisensor.com</a>
+    </div>
+  </div>
+
+  <div class="key-points">
+    <div class="key-points-title">💡 핵심 포인트</div>
+    <div class="key-point"><span class="bullet"></span>수확 로봇의 핵심은 소프트 그리퍼 + 비전 + 힘 센서의 삼위일체</div>
+    <div class="key-point"><span class="bullet"></span>KOMO는 하모닉 감속기 국산화를 통해 로봇 관절 원가를 대폭 절감 (등록자본 1억 위안)</div>
+    <div class="key-point"><span class="bullet"></span>柯力(Keli)의 마이크로 6축 힘 센서는 인형 로봇 손가락 관절에도 적용 → 섬세한 과실 수확에 적합</div>
+    <div class="key-point highlight"><span class="bullet" style="background:var(--accent-orange)"></span><b>2026 주목:</b> 구현지능 구역의 인형 로봇 영민손(灵巧手) 기술 → 수확 작업 적용 잠재력 높음</div>
+  </div>
+</div>
+
+<!-- ============ 7. 이동 ============ -->
+<div class="section theme-mobility" id="mobility">
+  <div class="section-header">
+    <div class="section-icon">🚗</div>
+    <div class="section-title">7. 이동 (Mobility / Transport)</div>
+  </div>
+  <p class="section-subtitle">AGV, AMR 등 자율주행 이동로봇을 통한 온실 내 작물·자재 운반 — ITES의 물류·이동로봇 전시 영역에서 다양한 솔루션 확인</p>
+
+  <div class="cards-grid">
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">KUKA <span class="company-name-kr">(쿠카)</span></div></div>
+        <span class="ites-badge badge-continuous">ITES 연속참가</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">KMP 시리즈 모바일 플랫폼, LBR iiwa 협동로봇</span>
+      </div>
+      <div class="card-application">온실 통로 자율주행 운반 로봇, 복합 이동 매니퓰레이터</div>
+      <a href="https://kuka.com" target="_blank" class="card-website">🔗 kuka.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Geek+ <span class="company-name-kr">(极智嘉)</span></div></div>
+        <span class="ites-badge badge-related">관련 물류 전시</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">M 시리즈 AMR, P 시리즈 피킹로봇</span>
+      </div>
+      <div class="card-application">수확물 자동 운반, 온실-저장고 간 자율 이동 물류</div>
+      <a href="https://geekplus.com" target="_blank" class="card-website">🔗 geekplus.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Hikrobot <span class="company-name-kr">(海康机器人)</span></div></div>
+        <span class="ites-badge badge-2025">ITES 참가사</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">잠입형 AGV, 포크리프트 AMR, 복합 이동로봇</span>
+      </div>
+      <div class="card-application">수확 박스 자동 수거·운반, 온실 내 궤도 없는 자율 이동</div>
+      <a href="https://hikrobotics.com" target="_blank" class="card-website">🔗 hikrobotics.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">TOYO Robotics <span class="company-name-kr">(东洋)</span></div></div>
+        <span class="ites-badge badge-2025">ITES 2025 참가</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">리니어 모듈, 직교좌표 로봇, 액추에이터</span>
+      </div>
+      <div class="card-application">레일 기반 온실 이동 플랫폼, 관수·방제 장비 직선 이동</div>
+      <a href="https://toyorobotics.co" target="_blank" class="card-website">🔗 toyorobotics.co</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Standard Robots <span class="company-name-kr">(斯坦德)</span></div></div>
+        <span class="ites-badge badge-related">관련 전시</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">Oasis AMR 시리즈, Fleet 관리 시스템</span>
+      </div>
+      <div class="card-application">다대 AMR 플릿 관리, 온실 구역별 자율 배차 운영</div>
+      <a href="https://standard-robots.com" target="_blank" class="card-website">🔗 standard-robots.com</a>
+    </div>
+  </div>
+
+  <div class="key-points">
+    <div class="key-points-title">💡 핵심 포인트</div>
+    <div class="key-point"><span class="bullet"></span>온실 환경은 GPS 불가 → SLAM 기반 자율주행(Hikrobot, Geek+)이 필수</div>
+    <div class="key-point"><span class="bullet"></span>KUKA KMP는 로봇 팔 탑재 가능 → 이동 + 수확/방제 복합 작업 가능</div>
+    <div class="key-point"><span class="bullet"></span>TOYO 리니어 모듈은 레일 기반 온실(딸기 고설재배 등)에 특히 적합</div>
+    <div class="key-point highlight"><span class="bullet" style="background:var(--accent-orange)"></span><b>2026 주목:</b> 구현지능 구역에서 휠형 인형 로봇(Galbot 등)의 물류 이동 시연 예상</div>
+  </div>
+</div>
+
+<!-- ============ 8. 분류 ============ -->
+<div class="section theme-sorting" id="sorting">
+  <div class="section-header">
+    <div class="section-icon">📦</div>
+    <div class="section-title">8. 분류 (Sorting & Grading)</div>
+  </div>
+  <p class="section-subtitle">AI 비전 기반 품질 분류, 무게 선별, 등급 판정 자동화 — ITES의 비전 검사·분류·포장 자동화 영역에서 핵심 기술 확인</p>
+
+  <div class="cards-grid">
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Cognex <span class="company-name-kr">(코그넥스)</span></div></div>
+        <span class="ites-badge badge-related">비전 전시 영역</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">In-Sight 비전 + ViDi AI 딥러닝</span>
+      </div>
+      <div class="card-application">과실 외관 등급 자동 분류 (크기·색상·흠집), AI 기반 불량 검출</div>
+      <a href="https://cognex.com" target="_blank" class="card-website">🔗 cognex.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Keyence <span class="company-name-kr">(키엔스)</span></div></div>
+        <span class="ites-badge badge-related">비전/센서 영역</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">CV-X AI 비전, FD 센서 시리즈</span>
+      </div>
+      <div class="card-application">컨베이어 위 실시간 작물 분류, 중량·크기 자동 계측 및 등급 판별</div>
+      <a href="https://keyence.com" target="_blank" class="card-website">🔗 keyence.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Epson Robots <span class="company-name-kr">(엡손로봇)</span></div></div>
+        <span class="ites-badge badge-related">관련 전시</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">T 시리즈 SCARA, 6축 로봇, 비전 가이드</span>
+      </div>
+      <div class="card-application">고속 피킹 + 분류, 포장 라인 내 SCARA 활용 등급별 배치</div>
+      <a href="https://epson.com" target="_blank" class="card-website">🔗 epson.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">GSK CNC <span class="company-name-kr">(广州数控)</span></div></div>
+        <span class="ites-badge badge-2025">ITES 참가사</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">RB 시리즈 산업용 로봇, 델타 로봇</span>
+      </div>
+      <div class="card-application">델타 로봇 기반 고속 과실 픽앤플레이스, 등급별 레인 분류</div>
+      <a href="https://gsk.com.cn" target="_blank" class="card-website">🔗 gsk.com.cn</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Hexagon <span class="company-name-kr">(해사곤)</span></div></div>
+        <span class="ites-badge badge-2025">2025년 부스 5-H01</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">광학 측정, 3D 스캐너, 慧质云 품질 플랫폼</span>
+      </div>
+      <div class="card-application">과실 3D 형상 측정 기반 정밀 등급 분류, 품질 데이터 관리</div>
+      <a href="https://hexagon.com" target="_blank" class="card-website">🔗 hexagon.com</a>
+    </div>
+  </div>
+
+  <div class="key-points">
+    <div class="key-points-title">💡 핵심 포인트</div>
+    <div class="key-point"><span class="bullet"></span>Cognex ViDi는 적은 학습 이미지(수십 장)로도 높은 정확도 → 다품종 소량 농산물에 유리</div>
+    <div class="key-point"><span class="bullet"></span>GSK 델타 로봇은 중국산 가성비 우수 → 대량 분류 라인에 적합</div>
+    <div class="key-point"><span class="bullet"></span>Hexagon은 2025 ITES에서 '慧质云(혜질운)' 품질 클라우드 플랫폼 발표 → 2026년 확장 기대</div>
+  </div>
+</div>
+
+<!-- ============ 9. 물류 ============ -->
+<div class="section theme-logistics" id="logistics">
+  <div class="section-header">
+    <div class="section-icon">🏭</div>
+    <div class="section-title">9. 물류 (Logistics & Warehousing)</div>
+  </div>
+  <p class="section-subtitle">수확 후 포장, 팔레타이징, 저온 저장, 출하까지의 물류 자동화 — ITES의 스마트 물류·포장·창고 자동화 영역에서 통합 솔루션 확인</p>
+
+  <div class="cards-grid">
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Siemens <span class="company-name-kr">(지멘스)</span></div></div>
+        <span class="ites-badge badge-continuous">ITES 연속참가</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">SIMATIC WMS, 물류 자동화 솔루션</span>
+      </div>
+      <div class="card-application">저온 저장고 관리 시스템, 출하 물류 통합 MES/WMS 플랫폼</div>
+      <a href="https://siemens.com" target="_blank" class="card-website">🔗 siemens.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">KUKA <span class="company-name-kr">(쿠카)</span></div></div>
+        <span class="ites-badge badge-continuous">ITES 연속참가</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">KR QUANTEC 팔레타이징 로봇, KMP AGV</span>
+      </div>
+      <div class="card-application">수확물 자동 팔레타이징, 냉장 물류 자동화</div>
+      <a href="https://kuka.com" target="_blank" class="card-website">🔗 kuka.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Geek+ <span class="company-name-kr">(极智嘉)</span></div></div>
+        <span class="ites-badge badge-related">관련 물류 전시</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">RoboShuttle, S 시리즈 분류 로봇</span>
+      </div>
+      <div class="card-application">주문별 자동 피킹·분류·출하, 냉장고 내 G2P 물류</div>
+      <a href="https://geekplus.com" target="_blank" class="card-website">🔗 geekplus.com</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">SMC <span class="company-name-kr">(에스엠씨)</span></div></div>
+        <span class="ites-badge badge-2025">ITES 참가사</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">공압 실린더, 진공 패드, 전동 액추에이터</span>
+      </div>
+      <div class="card-application">포장 라인 공압 구동, 박스 흡착·이송, 라벨 부착 자동화</div>
+      <a href="https://smc.eu" target="_blank" class="card-website">🔗 smc.eu</a>
+    </div>
+
+    <div class="company-card">
+      <div class="card-top">
+        <div><div class="company-name">Festo <span class="company-name-kr">(페스토)</span></div></div>
+        <span class="ites-badge badge-related">관련 전시</span>
+      </div>
+      <div class="card-row">
+        <span class="card-label">기술</span>
+        <span class="card-value tech">바이오닉 솔루션, 공압/전동 드라이브</span>
+      </div>
+      <div class="card-application">유연 포장 시스템, 소프트 그리핑 포장, 적응형 물류 자동화</div>
+      <a href="https://festo.com" target="_blank" class="card-website">🔗 festo.com</a>
+    </div>
+  </div>
+
+  <div class="key-points">
+    <div class="key-points-title">💡 핵심 포인트</div>
+    <div class="key-point"><span class="bullet"></span>스마트팜 물류의 핵심은 콜드체인 자동화 (저온 환경에서의 로봇 운용)</div>
+    <div class="key-point"><span class="bullet"></span>Festo의 바이오닉 소프트 그리퍼는 다양한 형태의 농산물 포장에 특화</div>
+    <div class="key-point"><span class="bullet"></span>Siemens MES + KUKA 팔레타이징 + Geek+ AMR 조합으로 수확→포장→출하 전 과정 자동화 가능</div>
+  </div>
+</div>
+
+<!-- ============ 추천 동선 (4일) ============ -->
+<div class="section" id="schedule">
+  <div class="section-header">
+    <div class="section-icon" style="background:var(--accent-green-dim);font-size:24px;">⏰</div>
+    <div class="section-title">ITES 2025 — 4일 참관 동선</div>
+  </div>
+  <p class="section-subtitle">2025.3.31(화) ~ 4.3(금) · 심천 국제회전중심 — SEED F&S 스마트팜 기술 도입을 위한 전략적 4일 참관 계획</p>
+
+  <!-- Day Selector -->
+  <div class="day-selector">
+    <div class="day-tab active-day" data-day="day1">
+      <div class="day-num">D1</div>
+      <div class="day-info">
+        <div class="day-title">로봇·자동화 + 구현지능</div>
+        <div class="day-subtitle">3/31 화</div>
+      </div>
+      <span class="day-badge" style="background:var(--accent-green-dim);color:var(--accent-green);border:1px solid rgba(22,163,74,0.3);">🤖</span>
+    </div>
+    <div class="day-tab day2" data-day="day2">
+      <div class="day-num">D2</div>
+      <div class="day-info">
+        <div class="day-title">비전·센서 + 물류 자동화</div>
+        <div class="day-subtitle">4/1 수</div>
+      </div>
+      <span class="day-badge" style="background:var(--accent-cyan-dim);color:var(--accent-cyan);border:1px solid rgba(8,145,178,0.3);">👁️</span>
+    </div>
+    <div class="day-tab day3" data-day="day3">
+      <div class="day-num">D3</div>
+      <div class="day-info">
+        <div class="day-title">제어·IoT + AI 포럼</div>
+        <div class="day-subtitle">4/2 목</div>
+      </div>
+      <span class="day-badge" style="background:var(--accent-orange-dim);color:var(--accent-orange);border:1px solid rgba(217,119,6,0.3);">📡</span>
+    </div>
+    <div class="day-tab day4" data-day="day4">
+      <div class="day-num">D4</div>
+      <div class="day-info">
+        <div class="day-title">종합 미팅 + 후속 조치</div>
+        <div class="day-subtitle">4/3 금</div>
+      </div>
+      <span class="day-badge" style="background:var(--accent-red-dim);color:var(--accent-red);border:1px solid rgba(220,38,38,0.3);">🤝</span>
+    </div>
+  </div>
+
+  <!-- ===== DAY 1 · 3/31 화 ===== -->
+  <div class="day-content active-day-content" id="day1">
+    <div class="day-banner day1-banner">
+      <div class="banner-top">
+        <div class="banner-title" style="color:var(--accent-green);">🤖 Day 1 · 3/31 화 — 로봇·자동화 + 구현지능</div>
+        <span class="banner-theme">협동로봇 · 수확/방제 · Embodied Intelligence</span>
+      </div>
+      <div class="banner-desc">FANUC, KUKA, Flexiv 등 핵심 로봇 기업 부스를 방문하고, 구현지능(Embodied Intelligence) 전용 구역에서 인형 로봇 40+사를 탐색합니다. 영민손(灵巧手) 기술의 스마트팜 수확 적용 가능성을 집중 확인하는 날입니다.</div>
+      <div class="banner-stats">
+        <div class="bstat"><div class="bstat-num" style="color:var(--accent-green);">15+</div><div class="bstat-label">방문 기업</div></div>
+        <div class="bstat"><div class="bstat-num" style="color:var(--accent-green);">3</div><div class="bstat-label">카테고리</div></div>
+        <div class="bstat"><div class="bstat-num" style="color:var(--accent-green);">~8h</div><div class="bstat-label">예상 소요</div></div>
+      </div>
+    </div>
+
+    <div class="schedule-timeline">
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-green);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-green);">🤖 S1 — 협동로봇: 방제·수확 자동화</div>
+          <span class="tl-time">09:00 – 10:30</span>
+        </div>
+        <div class="tl-desc">FANUC CRX 6축 힘 제어 시연(부스 5-H49) 최우선 방문. 약액 분사 노즐 정밀 제어 및 과실 수확 그리핑 데모 확인. KUKA KMP 모바일 매니퓰레이터 + LBR iiwa 협동로봇 복합 작업 시연 관람. Flexiv Rizon 적응형 로봇 Force AI 기반 작물 접촉 감지 후 자동 분사·수확 시나리오 논의.</div>
+        <div class="tl-companies">
+          <span class="tl-company-tag">⭐ FANUC (부스 5-H49, CRX 힘제어)</span>
+          <span class="tl-company-tag">KUKA (KMP + LBR iiwa)</span>
+          <span class="tl-company-tag">Flexiv (Rizon Force AI)</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-green);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-green);">🤖 S2 — 드론·지상 로봇 방제 + 그리퍼</div>
+          <span class="tl-time">10:30 – 12:00</span>
+        </div>
+        <div class="tl-desc">Universal Robots UR5e/UR10e 이동 플랫폼 탑재 방제 로봇, DJI Agras T60 농업 드론 정밀 분사 매핑, XAG R150 자율주행 지상 방제 로봇 AI 변량 분사. OnRobot/Robotiq 소프트 그리퍼 과실 파지 데모, Keli Sensing 6축 힘 센서 수확 파지력 피드백 시연.</div>
+        <div class="tl-companies">
+          <span class="tl-company-tag">Universal Robots (UR5e/10e)</span>
+          <span class="tl-company-tag">DJI (Agras T60)</span>
+          <span class="tl-company-tag">XAG (R150 지상 로봇)</span>
+          <span class="tl-company-tag">OnRobot / Robotiq</span>
+          <span class="tl-company-tag">Keli Sensing (6축 힘 센서)</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--text-muted);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--text-secondary);">🍽️ 점심 휴식</div>
+          <span class="tl-time">12:00 – 13:00</span>
+        </div>
+        <div class="tl-desc">오전 로봇 기업 명함·자료 정리. 구현지능 전시 구역 부스맵 확인 및 오후 방문 순서 계획.</div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-purple);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-purple);">🧠 S3 — 구현지능 전용 구역 (핵심)</div>
+          <span class="tl-time">13:00 – 15:30</span>
+        </div>
+        <div class="tl-desc">ITES 2025 핵심 신규 구역인 구현지능(Embodied Intelligence) 전시장 집중 탐색. 인형 로봇 40+사 부스 순회하며 영민손(灵巧手) 기술의 스마트팜 수확 작업 적용 가능성 집중 확인. 섬세한 과실 파지, 줄기 절단, 수확물 이동 등 농업용 시나리오에 맞는 기업 선별. 휠형 인형 로봇(Galbot 등)의 온실 내 물류 이동 시연도 주목.</div>
+        <div class="tl-companies">
+          <span class="tl-company-tag">⭐ 인형 로봇 40+ 기업</span>
+          <span class="tl-company-tag">영민손(灵巧手) 기술</span>
+          <span class="tl-company-tag">휠형 인형 로봇 (Galbot 등)</span>
+          <span class="tl-company-tag">스마트팜 수확 적용 탐색</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-green);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-green);">🔧 S4 — 수확 로봇 핵심 부품</div>
+          <span class="tl-time">15:30 – 16:30</span>
+        </div>
+        <div class="tl-desc">수확 로봇 관절·모션 핵심 부품 공급업체. KOMO Robotics 하모닉 감속기 국산화 제품(관절 원가 절감), Leishen Intelligent 서보 드라이버·다축 모션 컨트롤러 사양·가격 확인.</div>
+        <div class="tl-companies">
+          <span class="tl-company-tag">KOMO Robotics (하모닉 감속기)</span>
+          <span class="tl-company-tag">Leishen Intelligent (서보·모션)</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-green);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-green);">📝 Day 1 마무리</div>
+          <span class="tl-time">16:30 – 17:00</span>
+        </div>
+        <div class="tl-desc">Day 1 자료 정리. 협동로봇·구현지능 기업 평가표 초안 작성. 구현지능 구역에서 발굴한 유망 기업 연락처 별도 관리. Day 2 비전·물류 방문 사전 준비.</div>
+      </div>
+    </div>
+
+    <div class="checklist">
+      <div class="checklist-title">✅ Day 1 체크리스트</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>FANUC CRX 6축 힘 제어 사양서 및 가격 확인</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>Flexiv Rizon 농업용 커스터마이징 가능 여부 문의</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>KUKA KMP 모바일 플랫폼 + 로봇팔 조합 사양 수집</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>XAG R150 지상 방제 로봇 국내 대리점·가격 확인</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>OnRobot 소프트 그리퍼 적재하중·파지력 범위 확인</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>구현지능 구역 — 농업 적용 유망 기업 최소 5곳 선별</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>영민손(灵巧手) 기술 보유 기업 카탈로그·데모 영상 수집</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>KOMO 하모닉 감속기 단가·리드타임 확인</div>
+    </div>
+  </div>
+
+  <!-- ===== DAY 2 · 4/1 수 ===== -->
+  <div class="day-content" id="day2">
+    <div class="day-banner day2-banner">
+      <div class="banner-top">
+        <div class="banner-title" style="color:var(--accent-cyan);">👁️ Day 2 · 4/1 수 — 비전·센서 + 물류 자동화</div>
+        <span class="banner-theme">AI 비전 · 하이퍼스펙트럴 · AGV/AMR · 분류</span>
+      </div>
+      <div class="banner-desc">Cognex, Keyence, Hikrobot 비전 솔루션을 비교하고, AGV/AMR 시연을 확인합니다. 예찰·분류용 AI 카메라 기술 상담과 함께 물류 자동화(포장·팔레타이징·콜드체인) 솔루션까지 탐색합니다.</div>
+      <div class="banner-stats">
+        <div class="bstat"><div class="bstat-num" style="color:var(--accent-cyan);">15+</div><div class="bstat-label">방문 기업</div></div>
+        <div class="bstat"><div class="bstat-num" style="color:var(--accent-cyan);">4</div><div class="bstat-label">카테고리</div></div>
+        <div class="bstat"><div class="bstat-num" style="color:var(--accent-cyan);">~8h</div><div class="bstat-label">예상 소요</div></div>
+      </div>
+    </div>
+
+    <div class="schedule-timeline">
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-cyan);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-cyan);">👁️ S1 — AI 딥러닝 비전 (예찰·분류)</div>
+          <span class="tl-time">09:00 – 10:30</span>
+        </div>
+        <div class="tl-desc">AI 딥러닝 기반 병해충 자동 감별 및 등급 분류 기술 집중. Cognex ViDi 소량 이미지 트레이닝 데모 — 예찰용 병반 검출과 분류용 외관 등급 판정 두 가지 시나리오로 관람. Keyence CV-X AI 비전 시스템 실시간 작물 분석·컨베이어 분류 시연 확인. 커스텀 트레이닝 비용·기간 문의.</div>
+        <div class="tl-companies">
+          <span class="tl-company-tag">⭐ Cognex (ViDi AI 딥러닝)</span>
+          <span class="tl-company-tag">Keyence (CV-X AI 비전)</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-cyan);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-cyan);">👁️ S2 — 산업용 카메라·하이퍼스펙트럴</div>
+          <span class="tl-time">10:30 – 12:00</span>
+        </div>
+        <div class="tl-desc">Basler 하이퍼스펙트럴 카메라로 초기 병해 감지(NDVI 분석) 데모, Hikrobot MV 시리즈 산업용 카메라 해충 트랩 자동 촬영 시스템 + 3D 비전 솔루션 확인. Daheng Imaging 고해상도 엽면 촬영·해충 포집기 자동 카운팅. Hexagon 3D 스캐너 과실 정밀 등급 분류(부스 5-H01).</div>
+        <div class="tl-companies">
+          <span class="tl-company-tag">Basler (하이퍼스펙트럴)</span>
+          <span class="tl-company-tag">Hikrobot (MV 카메라 + 3D 비전)</span>
+          <span class="tl-company-tag">Daheng Imaging (MER 카메라)</span>
+          <span class="tl-company-tag">Hexagon (부스 5-H01, 3D 측정)</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--text-muted);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--text-secondary);">🍽️ 점심 휴식</div>
+          <span class="tl-time">12:00 – 13:00</span>
+        </div>
+        <div class="tl-desc">오전 비전·센서 기업 자료 정리. AI 카메라 사양 비교표 작성. 오후 물류·분류 자동화 부스 위치 확인.</div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-orange);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-orange);">🚗 S3 — AGV/AMR 자율주행 물류</div>
+          <span class="tl-time">13:00 – 14:30</span>
+        </div>
+        <div class="tl-desc">온실 내 자율주행 운반 및 물류 로봇. Hikrobot 잠입형 AGV/포크리프트 AMR SLAM 자율주행 데모, Geek+ M 시리즈 AMR 수확물 자동 운반 + RoboShuttle 냉장고 내 G2P 시스템. Standard Robots Oasis AMR 플릿 관리, TOYO Robotics 레일 기반 온실 이동 플랫폼. 온실 GPS 불가 환경 SLAM 정확도 질문.</div>
+        <div class="tl-companies">
+          <span class="tl-company-tag">Hikrobot (SLAM AGV)</span>
+          <span class="tl-company-tag">Geek+ (AMR + RoboShuttle)</span>
+          <span class="tl-company-tag">Standard Robots (Fleet)</span>
+          <span class="tl-company-tag">TOYO Robotics (리니어)</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-blue);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-blue);">📦 S4 — 분류·포장·출하 자동화</div>
+          <span class="tl-time">14:30 – 16:00</span>
+        </div>
+        <div class="tl-desc">고속 분류 로봇과 포장 자동화 솔루션. Epson SCARA T 시리즈 고속 피킹·등급별 배치, GSK CNC 델타 로봇 과실 픽앤플레이스, KUKA KR QUANTEC 팔레타이징 로봇 냉장 물류, SMC 공압 포장 라인 박스 흡착·라벨 부착, Festo 바이오닉 소프트 그리퍼 유연 포장.</div>
+        <div class="tl-companies">
+          <span class="tl-company-tag">Epson (SCARA)</span>
+          <span class="tl-company-tag">GSK CNC (델타 로봇)</span>
+          <span class="tl-company-tag">KUKA (팔레타이징)</span>
+          <span class="tl-company-tag">SMC (공압 자동화)</span>
+          <span class="tl-company-tag">Festo (바이오닉)</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-cyan);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-cyan);">📝 Day 2 마무리</div>
+          <span class="tl-time">16:00 – 16:30</span>
+        </div>
+        <div class="tl-desc">비전·센서 사양 비교표 완성. AGV/AMR 기업 평가. Day 1 로봇 + Day 2 비전·물류 조합으로 스마트팜 자동화 파이프라인 초안 구상. Day 3 제어·IoT 부스 사전 질문 리스트 준비.</div>
+      </div>
+    </div>
+
+    <div class="checklist">
+      <div class="checklist-title">✅ Day 2 체크리스트</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>Cognex ViDi 커스텀 트레이닝 비용·기간 확인</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>Basler 하이퍼스펙트럴 카메라 가격·SDK 확인</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>Hikrobot 비전+AGV 결합 '이동형 예찰 로봇' 카탈로그 수집</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>Hexagon '慧质云' 품질 클라우드 플랫폼 API 문서 수집</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>Hikrobot SLAM AGV 온실 환경 적용 사례 문의</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>Geek+ AMR 플릿 관리 시스템 구성·가격 확인</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>GSK 델타 로봇 가격대·OEM 가능 여부 확인</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>Festo 바이오닉 그리퍼 농산물 포장 적용 사례 수집</div>
+    </div>
+  </div>
+
+  <!-- ===== DAY 3 · 4/2 목 ===== -->
+  <div class="day-content" id="day3">
+    <div class="day-banner day3-banner">
+      <div class="banner-top">
+        <div class="banner-title" style="color:var(--accent-orange);">📡 Day 3 · 4/2 목 — 제어·IoT + AI 포럼</div>
+        <span class="banner-theme">PLC · IoT 플랫폼 · 디지털 트윈 · AI 포럼</span>
+      </div>
+      <div class="banner-desc">Siemens, Mitsubishi, Delta, Advantech 부스를 방문하여 IoT 기반 온실 환경제어 시스템을 비교합니다. 오후에는 80+ 포럼 중 AI·디지털 트윈 관련 핵심 세션에 참석하고, 스마트팜 적용 사례를 중심으로 기술 상담을 진행합니다.</div>
+      <div class="banner-stats">
+        <div class="bstat"><div class="bstat-num" style="color:var(--accent-orange);">5+</div><div class="bstat-label">방문 기업</div></div>
+        <div class="bstat"><div class="bstat-num" style="color:var(--accent-orange);">80+</div><div class="bstat-label">포럼 세션</div></div>
+        <div class="bstat"><div class="bstat-num" style="color:var(--accent-orange);">~8h</div><div class="bstat-label">예상 소요</div></div>
+      </div>
+    </div>
+
+    <div class="schedule-timeline">
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-orange);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-orange);">📡 S1 — 환경제어: PLC·IoT 대형사</div>
+          <span class="tl-time">09:00 – 10:30</span>
+        </div>
+        <div class="tl-desc">산업용 PLC 및 IoT 플랫폼 대형사 비교. Siemens SIMATIC PLC + MindSphere 클라우드 연동 데모 — SCADA 기반 온실 원격 모니터링 시나리오 확인. Mitsubishi MELSEC PLC + CC-Link IE 네트워크 양액 제어·에너지 관리 시스템 관람. SEED의 ESP32/STM32 기반 시스템과의 프로토콜 호환성·연동 방안 질문.</div>
+        <div class="tl-companies">
+          <span class="tl-company-tag">⭐ Siemens (SIMATIC + MindSphere)</span>
+          <span class="tl-company-tag">Mitsubishi (MELSEC + CC-Link IE)</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-orange);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-orange);">📡 S2 — 환경제어: 가성비·Edge AI</div>
+          <span class="tl-time">10:30 – 12:00</span>
+        </div>
+        <div class="tl-desc">중소규모 스마트팜 가성비 솔루션 집중. Delta DVP/AS PLC 인버터 온실 냉난방·환기·양액 펌프 제어 데모. Huichuan AC 서보·IoT 모듈 사양. Advantech WISE IoT 플랫폼 + Edge AI 모듈 실시간 제어 데모 — 네트워크 불안정 환경에서의 로컬 제어 시나리오 및 MQTT 지원 여부 확인.</div>
+        <div class="tl-companies">
+          <span class="tl-company-tag">Delta (DVP/AS PLC, 인버터)</span>
+          <span class="tl-company-tag">Huichuan (서보, IoT 모듈)</span>
+          <span class="tl-company-tag">⭐ Advantech (WISE IoT + Edge AI)</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--text-muted);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--text-secondary);">🍽️ 점심 휴식</div>
+          <span class="tl-time">12:00 – 13:00</span>
+        </div>
+        <div class="tl-desc">오전 PLC/IoT 기업 자료 정리. 사양 비교표 작성 시작. 오후 포럼 세션 타임테이블 최종 확인 및 좌석 확보.</div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-purple);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-purple);">🎤 S3 — AI·디지털 트윈 포럼 참석</div>
+          <span class="tl-time">13:00 – 15:00</span>
+        </div>
+        <div class="tl-desc">ITES 2025 병행 포럼 80+ 세션 중 AI·디지털 트윈 관련 핵심 세션 참석. 산업용 AI 적용 사례(예측 보전, 컴퓨터 비전, 자율 제어), 디지털 트윈 기반 시뮬레이션 및 최적화 기술 동향 청취. 스마트팜 환경제어·작물 생육 모델링에 적용 가능한 인사이트 수집.</div>
+        <div class="tl-companies">
+          <span class="tl-company-tag">AI 적용 사례 세션</span>
+          <span class="tl-company-tag">디지털 트윈 기술 세션</span>
+          <span class="tl-company-tag">예측 보전·자율 제어</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-orange);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-orange);">💬 S4 — 스마트팜 적용 사례 기술 상담</div>
+          <span class="tl-time">15:00 – 16:30</span>
+        </div>
+        <div class="tl-desc">포럼 참석 후 관련 기업 부스 재방문하여 스마트팜 특화 기술 상담. Siemens MindSphere 농업 적용 사례, Advantech Edge AI 온실 현장 배포 시나리오, 포럼에서 만난 신규 업체와의 네트워킹. SEED 환경제어 시스템과의 연동 PoC 가능 여부 구체적 논의.</div>
+        <div class="tl-companies">
+          <span class="tl-company-tag">Siemens (농업 적용 사례)</span>
+          <span class="tl-company-tag">Advantech (온실 Edge AI)</span>
+          <span class="tl-company-tag">포럼 발굴 신규 업체</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-orange);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-orange);">📝 Day 3 마무리</div>
+          <span class="tl-time">16:30 – 17:00</span>
+        </div>
+        <div class="tl-desc">PLC/IoT 사양 비교표 완성. 포럼 핵심 인사이트 정리. Day 4 후속 미팅 대상 기업 최종 선정 및 미팅 요청 메시지 발송.</div>
+      </div>
+    </div>
+
+    <div class="checklist">
+      <div class="checklist-title">✅ Day 3 체크리스트</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>Siemens MindSphere 클라우드 연동 API 문서 수집</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>Delta PLC 가격대·MOQ 확인</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>Advantech Edge AI 모듈 MQTT 지원 여부·가격 확인</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>AI·디지털 트윈 포럼 핵심 내용 요약 정리</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>스마트팜 적용 가능한 디지털 트윈 업체 연락처 확보</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>SEED 시스템 연동 PoC 가능 기업 리스트 확정</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>Day 4 후속 미팅 대상 기업에 미팅 요청 발송</div>
+    </div>
+  </div>
+
+  <!-- ===== DAY 4 · 4/3 금 ===== -->
+  <div class="day-content" id="day4">
+    <div class="day-banner day4-banner">
+      <div class="banner-top">
+        <div class="banner-title" style="color:var(--accent-red);">🤝 Day 4 · 4/3 금 — 종합 미팅 + 후속 조치</div>
+        <span class="banner-theme">후속 미팅 · 샘플·견적 · MOU · 기술 상담</span>
+      </div>
+      <div class="banner-desc">3일간 탐색한 핵심 업체들과 후속 미팅을 확정하고, 샘플·견적을 요청합니다. 파트너십 MOU 논의와 함께 현장 도면 기반 기술 상담을 진행하여 SEED 스마트팜 시스템에 실질적으로 도입 가능한 기술·부품을 확정하는 마지막 날입니다.</div>
+      <div class="banner-stats">
+        <div class="bstat"><div class="bstat-num" style="color:var(--accent-red);">6~8</div><div class="bstat-label">미팅 기업</div></div>
+        <div class="bstat"><div class="bstat-num" style="color:var(--accent-red);">MOU</div><div class="bstat-label">파트너십 논의</div></div>
+        <div class="bstat"><div class="bstat-num" style="color:var(--accent-red);">~6h</div><div class="bstat-label">예상 소요</div></div>
+      </div>
+    </div>
+
+    <div class="schedule-timeline">
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-red);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-red);">🤝 S1 — 핵심 업체 후속 미팅 (1차)</div>
+          <span class="tl-time">09:00 – 10:30</span>
+        </div>
+        <div class="tl-desc">Day 1~3에서 가장 유망했던 기업 재방문 1차 미팅. 로봇·구현지능 분야 핵심 업체 (예: FANUC, Flexiv, 구현지능 구역 발굴 기업)와 구체적인 기술 사양 심층 논의. 제품 사양 대비 SEED 스마트팜 적용 시나리오별 적합성 확인. 샘플·평가 키트 요청.</div>
+        <div class="tl-companies">
+          <span class="tl-company-tag">⭐ Day 1 핵심 기업 (로봇·구현지능)</span>
+          <span class="tl-company-tag">샘플·평가 키트 요청</span>
+          <span class="tl-company-tag">기술 사양 심층 확인</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-red);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-red);">🤝 S2 — 핵심 업체 후속 미팅 (2차)</div>
+          <span class="tl-time">10:30 – 12:00</span>
+        </div>
+        <div class="tl-desc">비전·센서 및 제어·IoT 분야 핵심 업체 (예: Cognex, Basler, Siemens, Advantech) 재방문. 견적서 요청 및 구매 조건·리드타임 확인. SEED 시스템과의 연동 PoC 일정·범위 구체화. 필요 시 현장 도면(온실 구조, 센서 배치도) 기반 기술 상담.</div>
+        <div class="tl-companies">
+          <span class="tl-company-tag">⭐ Day 2~3 핵심 기업 (비전·IoT)</span>
+          <span class="tl-company-tag">견적서 요청</span>
+          <span class="tl-company-tag">현장 도면 기반 상담</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--text-muted);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--text-secondary);">🍽️ 점심 + 내부 검토</div>
+          <span class="tl-time">12:00 – 13:30</span>
+        </div>
+        <div class="tl-desc">오전 미팅 결과 내부 검토. 기업별 기술·가격·리드타임 비교 종합. 오후 파트너십 논의 대상 기업 최종 확정 및 MOU 핵심 조건 정리.</div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-red);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-red);">📋 S3 — 파트너십 MOU 논의</div>
+          <span class="tl-time">13:30 – 15:00</span>
+        </div>
+        <div class="tl-desc">전략적 파트너십 대상 기업과 MOU 논의. 기술 협력 범위(공동 개발, 기술 이전, OEM), 가격·납기 조건, 한국 시장 지원 체계 등 핵심 사항 논의. 필요 시 SEED 스마트팜 온실 현장 도면·시스템 구성도를 기반으로 기술 상담 진행. 후속 방문(한국/현지) 일정 조율.</div>
+        <div class="tl-companies">
+          <span class="tl-company-tag">MOU 핵심 조건 논의</span>
+          <span class="tl-company-tag">기술 협력 범위 확정</span>
+          <span class="tl-company-tag">후속 방문 일정 조율</span>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div style="position:absolute;left:-29px;top:26px;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent-red);background:var(--bg-primary);"></div>
+        <div class="tl-header">
+          <div class="tl-title" style="color:var(--accent-red);">📝 Day 4 최종 마무리</div>
+          <span class="tl-time">15:00 – 16:30</span>
+        </div>
+        <div class="tl-desc">4일 참관 전체 자료 최종 정리. 기업별 평가 점수 산정 및 도입 우선순위 확정. SEED 경영진 보고용 핵심 기술 트렌드·기업 평가 요약 보고서 초안 작성. 후속 액션 아이템(샘플 수령·PoC 착수·온라인 미팅·MOU 정식 체결) 담당자별 배정. 구현지능·영민손 등 2026 주목 기술 별도 보고서 작성.</div>
+      </div>
+    </div>
+
+    <div class="checklist">
+      <div class="checklist-title">✅ Day 4 체크리스트</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>핵심 업체 후속 미팅 완료 (최소 6개 기업)</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>샘플·평가 키트 요청 발송 완료</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>견적서 요청 (최소 5개 기업)</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>파트너십 MOU 초안 논의 완료</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>현장 도면 기반 기술 상담 완료</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>후속 온라인 미팅 일정 조율 (최소 5개 기업)</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>4일 참관 결과 보고서 초안 작성</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>후속 액션 아이템 담당자별 배정 완료</div>
+      <div class="checklist-item"><span class="check" onclick="this.classList.toggle('checked')"></span>구현지능·영민손 기술 별도 보고서 작성</div>
+    </div>
+  </div>
+
+</div>
+
+
+</div>
+
+<script>
+// Tab navigation
+function switchTab(tabId) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  
+  const tab = document.querySelector(`[data-tab="${tabId}"]`);
+  const section = document.getElementById(tabId);
+  
+  if (tab) tab.classList.add('active');
+  if (section) section.classList.add('active');
+  
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    switchTab(tab.dataset.tab);
+  });
+});
+
+// Day tab switching within schedule
+document.querySelectorAll('.day-tab').forEach(dt => {
+  dt.addEventListener('click', () => {
+    document.querySelectorAll('.day-tab').forEach(d => d.classList.remove('active-day'));
+    document.querySelectorAll('.day-content').forEach(d => d.classList.remove('active-day-content'));
+    dt.classList.add('active-day');
+    const dayContent = document.getElementById(dt.dataset.day);
+    if (dayContent) dayContent.classList.add('active-day-content');
+  });
+});
+
+// Staggered card animations
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, index) => {
+    if (entry.isIntersecting) {
+      entry.target.style.opacity = '1';
+      entry.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.company-card, .overview-card, .timeline-item').forEach((card, i) => {
+  card.style.opacity = '0';
+  card.style.transform = 'translateY(20px)';
+  card.style.transition = `all 0.5s ease ${i % 6 * 0.08}s`;
+  observer.observe(card);
+});
+</script>
+</body>
+</html>
